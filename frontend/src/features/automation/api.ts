@@ -114,7 +114,7 @@ export type AgentStatus = {
 export type RoutineStatus = {
   routine: string;
   agent: string;
-  schedule: { every_minutes?: number; at?: string; days?: number[] | null; timezone?: string };
+  schedule: { every_minutes?: number; at?: string; days?: number[] | null; month_day?: number | null; timezone?: string };
   last_run: string | null;
   last_status: string | null;
   next_run: string;

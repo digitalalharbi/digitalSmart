@@ -398,7 +398,9 @@
       "lead_review": "Lead quality review",
       "guardian": "Budget guardian",
       "creative_review": "Creative review",
-      "weekly_briefs": "Weekly client briefs"
+      "weekly_briefs": "Weekly client briefs",
+      "tracking_review": "Tracking review",
+      "monthly_executive": "Monthly executive review"
     },
     "runner": {
       "automation": "Rules engine",
@@ -407,7 +409,9 @@
       "creative": "Creative agent",
       "leads": "Leads agent",
       "reports": "Reports agent",
-      "operations": "Project operations"
+      "operations": "Project operations",
+      "tracking": "Tracking review",
+      "digest": "Executive digest"
     },
     "every_one": "Every {{count}} minute",
     "every_other": "Every {{count}} minutes",
@@ -424,7 +428,8 @@
       "thu": "Thu",
       "fri": "Fri",
       "sat": "Sat"
-    }
+    },
+    "monthly": "Monthly, day {{day}}"
   },
   "aiCenter": {
     "title": "MCP & AI",
