@@ -11,3 +11,8 @@ export { FilterBar } from './FilterBar';
 export { BreakdownTable } from './BreakdownTable';
 export { useAnalytics, useMetricCatalogue } from './useAnalytics';
 export { fetchAnalytics, fetchCatalogue } from './api';
+export { PlatformPanel } from './PlatformPanel';
+export { HeroTrend, HERO_METRICS } from './HeroTrend';
+export { analyticsAsReport } from './asReport';
+export { AttributionPanel } from './AttributionPanel';
+export { PacingStrip } from './PacingStrip';
