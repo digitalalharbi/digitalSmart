@@ -101,22 +101,40 @@ for (const locale of ['ar', 'en'] as const) {
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(812 + 1);
 
       /*
-       * Counted, then each one waited for and measured by position. A snapshot of locators taken with `.all()` and measured later
-       * read a null box (0 × 0) once in CI when the bar re-rendered between the two — a target that is not there reads as a target
-       * of no size. Waiting for each to be visible first turns that into a retry, and a target that stays hidden still fails, now
-       * naming itself.
+       * Every target's rectangle is read in ONE in-page call, so there is no moment between "is it visible" and "how big is it" for
+       * the page to change. Twice in CI a target read as 0 × 0 — once after a visibility wait had just passed, which means the box
+       * was gone between two separate Playwright calls, not that the target was small. One atomic read removes that gap; polling for
+       * a few seconds rides out a genuine transient; and a target that stays small still fails, now with the bar's whole layout in
+       * the message instead of a bare "received 0".
        */
-      const targets = bar.locator('a, button');
-      await expect(targets.first()).toBeVisible();
+      const targets = () =>
+        bar.locator('a, button').evaluateAll((elements) =>
+          elements.map((element) => {
+            const rect = element.getBoundingClientRect();
 
-      for (let index = 0; index < (await targets.count()); index++) {
-        const target = targets.nth(index);
-        await expect(target, `bar target ${index + 1}`).toBeVisible();
-        const size = await target.boundingBox();
-        expect(
-          Math.min(size?.width ?? 0, size?.height ?? 0),
-          `bar target ${index + 1} is a thumb's size`,
-        ).toBeGreaterThanOrEqual(43.5);
+            return {
+              name: (element.textContent ?? '').trim(),
+              width: rect.width,
+              height: rect.height,
+            };
+          }),
+        );
+      const smallest = async (): Promise<number> => {
+        const all = await targets();
+
+        return all.length === 0
+          ? 0
+          : Math.min(...all.map((target) => Math.min(target.width, target.height)));
+      };
+
+      try {
+        await expect
+          .poll(smallest, { message: "every bar target is a thumb's size", timeout: 5_000 })
+          .toBeGreaterThanOrEqual(43.5);
+      } catch (error) {
+        throw new Error(`bar layout: ${JSON.stringify(await targets())}\n${String(error)}`, {
+          cause: error,
+        });
       }
 
       /* A tap on an area goes there. */
